@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIVIC HELP</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: #f7f9fc;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    nav {
+      width: 100%;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      padding: 12px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    nav h1::before {
+      content: "🏠";
+      font-size: 1.2rem;
+    }
+
+    .nav-links a {
+      color: #0d6efd;
+      text-decoration: none;
+      margin-left: 25px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: #084298;
+    }
+
+    /* Main layout */
+    .page {
+      display: none;
+      max-width: 700px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      color: #212529;
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #6c757d;
+      margin-bottom: 25px;
+    }
+
+    /* Step Indicator */
+    .steps {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 25px;
+    }
+
+    .step {
+      background: #e9ecef;
+      color: #495057;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .step.active {
+      background: #0d6efd;
+      color: #fff;
+    }
+
+    /* Issue buttons grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .issue-btn {
+      background: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 10px;
+      padding: 15px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .issue-btn:hover {
+      border-color: #0d6efd;
+      background: #e7f1ff;
+    }
+
+    .issue-btn.selected {
+      background: #e7f1ff;
+      border-color: #0d6efd;
+      box-shadow: 0 0 6px rgba(13, 110, 253, 0.3);
+    }
+
+    /* Buttons */
+    .btn {
+      background: #0d6efd;
+      color: #fff;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      font-size: 1rem;
+    }
+
+    .btn:hover {
+      background: #0b5ed7;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn.secondary {
+      background: #6c757d;
+    }
+
+    .btn.secondary:hover {
+      background: #5c636a;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+
+    /* Input */
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    input:focus {
+      border-color: #0d6efd;
+      outline: none;
+    }
+
+    /* Authority Card */
+    .card {
+      background: #f8f9fa;
+      border-left: 5px solid #0d6efd;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 25px;
+    }
+
+    .card-item {
+      margin: 12px 0;
+    }
+
+    .card-item span.label {
+      font-weight: 600;
+      color: #212529;
+      display: inline-block;
+      min-width: 130px;
+    }
+
+    .card-item span.value {
+      color: #495057;
+    }
+
+    .success {
+      text-align: center;
+      font-size: 2.5rem;
+      color: #198754;
+      margin-bottom: 10px;
+    }
+
+    .center {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <h1>CIVIC HELP</h1>
+    <div class="nav-links">
+      <a href="#" onclick="showPage('home')">Home</a>
+      <a href="#" onclick="showPage('issue')">Report Issue</a>
+    </div>
+  </nav>
+
+  <!-- HOME PAGE -->
+  <div id="home" class="page active">
+    <h2>Welcome to Civic Help</h2>
+    <p class="subtitle">Choose your issue and we’ll help you find the right authority</p>
+    <div class="center">
+      <button class="btn" onclick="showPage('issue')">Report an Issue</button>
+    </div>
+  </div>
+
+  <!-- ISSUE TYPE PAGE -->
+  <div id="issue" class="page">
+    <div class="steps">
+      <div class="step active">1</div>
+      <div class="step">2</div>
+    </div>
+    <h2>Select Issue Type</h2>
+    <p class="subtitle">Choose the civic issue you want to report</p>
+
+    <div class="grid">
+      <div class="issue-btn" data-issue="Pothole">🕳️ Pothole</div>
+      <div class="issue-btn" data-issue="Broken Streetlight">💡 Broken Streetlight</div>
+      <div class="issue-btn" data-issue="Garbage Overflow">🗑️ Garbage Overflow</div>
+      <div class="issue-btn" data-issue="Water Supply Issue">💧 Water Supply Issue</div>
+      <div class="issue-btn" data-issue="Illegal Dumping">🏭 Illegal Dumping</div>
+      <div class="issue-btn" data-issue="Power Outage">⚡ Power Outage</div>
+      <div class="issue-btn" data-issue="Traffic Signal Issue">🚦 Traffic Signal Issue</div>
+      <div class="issue-btn" data-issue="Mosquito Breeding">🦟 Mosquito Breeding</div>
+      <div class="issue-btn" data-issue="Sewage Problem">🚰 Sewage Problem</div>
+      <div class="issue-btn" data-issue="Fallen Tree">🌳 Fallen Tree</div>
+      <div class="issue-btn" data-issue="Noise Pollution">🔇 Noise Pollution</div>
+      <div class="issue-btn" data-issue="Unauthorized Construction">🏗️ Unauthorized Construction</div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn secondary" onclick="showPage('home')">← Back</button>
+      <button id="toLocation" class="btn" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- LOCATION PAGE -->
+  <div id="location" class="page">
+    <div class="steps">
+      <div class="step">1</div>
+      <div class="step active">2</div>
+    </div>
+    <h2>Enter Location</h2>
+    <p class="subtitle">Provide your location to find the right authority</p>
+
+    <input id="locationInput" type="text" placeholder="Enter pincode or ward number (e.g., 500045 or Ward 5)">
+    <div class="btn-group">
+      <button class="btn secondary" onclick="showPage('issue')">← Back</button>
+      <button id="findAuthority" class="btn" disabled>Find Authority</button>
+    </div>
+  </div>
+
+  <!-- RESULT PAGE -->
+  <div id="result" class="page">
+    <div class="success">✅</div>
+    <h2>Authority Found!</h2>
+    <p class="subtitle">We've identified the responsible authority for your issue</p>
+
+    <div class="card">
+      <div class="card-item"><span class="label">Issue Type:</span> <span class="value" id="rIssue">-</span></div>
+      <div class="card-item"><span class="label">Location:</span> <span class="value" id="rLocation">-</span></div>
+      <div class="card-item"><span class="label">Department:</span> <span class="value" id="rDept">-</span></div>
+      <div class="card-item"><span class="label">Contact:</span> <span class="value" id="rContact">-</span></div>
+      <div class="card-item"><span class="label">Email:</span> <span class="value" id="rEmail">-</span></div>
+      <div class="card-item"><span class="label">Office Location:</span> <span class="value" id="rOffice">-</span></div>
+    </div>
+
+    <div class="center" style="margin-top: 25px;">
+      <button class="btn" onclick="showPage('home')">Back to Home</button>
+    </div>
+  </div>
+
+  <script>
+    const pages = ["home", "issue", "location", "result"];
+    const issueButtons = document.querySelectorAll(".issue-btn");
+    const nextBtn = document.getElementById("toLocation");
+    const findBtn = document.getElementById("findAuthority");
+    const locInput = document.getElementById("locationInput");
+
+    let selectedIssue = "";
+    let locationVal = "";
+
+    // Authority DB
+    const db = {
+  "Pothole": {
+    // Hyderabad Central
+    "500001": {department: "GHMC Central Zone", contact: "+91 40 2345 6781", email: "centralzone@ghmc.gov.in", office: "GHMC Central Zone Office, Koti"},
+    "500002": {department: "GHMC Central Zone", contact: "+91 40 2345 6782", email: "centralzone@ghmc.gov.in", office: "GHMC Abids Division"},
+    "500003": {department: "GHMC South Zone", contact: "+91 40 2345 6783", email: "southzone@ghmc.gov.in", office: "GHMC Charminar Division"},
+    "500004": {department: "GHMC South Zone", contact: "+91 40 2345 6784", email: "southzone@ghmc.gov.in", office: "GHMC Old City Division"},
+    "500012": {department: "GHMC Secunderabad", contact: "+91 40 2345 6785", email: "secunderabad@ghmc.gov.in", office: "GHMC Secunderabad Division"},
+    
+    // Hyderabad IT Corridor
+    "500032": {department: "GHMC Serilingampally", contact: "+91 40 2345 6786", email: "serilingampally@ghmc.gov.in", office: "GHMC Gachibowli Division"},
+    "500033": {department: "GHMC Kukatpally", contact: "+91 40 2345 6787", email: "kukatpally@ghmc.gov.in", office: "GHMC Kondapur Division"},
+    "500034": {department: "GHMC Serilingampally", contact: "+91 40 2345 6788", email: "serilingampally@ghmc.gov.in", office: "GHMC Madhapur Division"},
+    "500035": {department: "GHMC Serilingampally", contact: "+91 40 2345 6789", email: "serilingampally@ghmc.gov.in", office: "GHMC HITEC City Division"},
+    "500081": {department: "GHMC Serilingampally", contact: "+91 40 2345 6790", email: "serilingampally@ghmc.gov.in", office: "GHMC Nanakramguda Division"},
+    
+    // Hyderabad Residential
+    "500016": {department: "GHMC North Zone", contact: "+91 40 2345 6791", email: "northzone@ghmc.gov.in", office: "GHMC Barkatpura Division"},
+    "500045": {department: "GHMC Kukatpally", contact: "+91 40 2345 6792", email: "kukatpally@ghmc.gov.in", office: "GHMC Kukatpally Division"},
+    "500055": {department: "GHMC Central Zone", contact: "+91 40 2345 6793", email: "centralzone@ghmc.gov.in", office: "GHMC Ameerpet Division"},
+    "500072": {department: "GHMC West Zone", contact: "+91 40 2345 6794", email: "westzone@ghmc.gov.in", office: "GHMC Banjara Hills Division"},
+    "500082": {department: "GHMC Secunderabad", contact: "+91 40 2345 6795", email: "secunderabad@ghmc.gov.in", office: "GHMC Secunderabad West Division"},
+    
+    // Ranga Reddy District
+    "501218": {department: "GHMC Shamshabad", contact: "+91 40 2345 6801", email: "shamshabad@ghmc.gov.in", office: "GHMC Shamshabad Division"},
+    "501510": {department: "GHMC Rajendranagar", contact: "+91 40 2345 6802", email: "rajendranagar@ghmc.gov.in", office: "GHMC Rajendranagar Division"},
+    "500075": {department: "GHMC Quthbullapur", contact: "+91 40 2345 6803", email: "quthbullapur@ghmc.gov.in", office: "GHMC Quthbullapur Division"},
+    
+    // Sangareddy District
+    "502032": {department: "Sangareddy Municipality", contact: "+91 8455 220101", email: "sangareddy.municipality@telangana.gov.in", office: "Sangareddy Municipal Office"},
+    "502110": {department: "Medak Roads Division", contact: "+91 8452 245678", email: "medak.roads@telangana.gov.in", office: "Medak Roads Division Office"},
+    
+    // Medak District
+    "502103": {department: "Siddipet Municipality", contact: "+91 8457 254321", email: "siddipet.municipality@telangana.gov.in", office: "Siddipet Municipal Office"},
+    "502307": {department: "Zahirabad Municipality", contact: "+91 8451 230987", email: "zahirabad.municipality@telangana.gov.in", office: "Zahirabad Municipal Office"},
+    
+    // Vikarabad District
+    "501101": {department: "Vikarabad Municipality", contact: "+91 8416 223456", email: "vikarabad.municipality@telangana.gov.in", office: "Vikarabad Municipal Office"},
+    "501142": {department: "Tandur Municipality", contact: "+91 8411 245678", email: "tandur.municipality@telangana.gov.in", office: "Tandur Municipal Office"},
+    
+    "default": {department: "GHMC Head Office", contact: "+91 40 2322 5555", email: "complaints@ghmc.gov.in", office: "GHMC Head Office, Tank Bund, Hyderabad"}
+  },
+
+  "Broken Streetlight": {
+    "500001": {department: "TSSPDCL Central Circle", contact: "+91 40 2332 1001", email: "centralcircle@tsspdcl.in", office: "TSSPDCL Central Circle, Hyderabad"},
+    "500002": {department: "TSSPDCL Central Circle", contact: "+91 40 2332 1002", email: "centralcircle@tsspdcl.in", office: "TSSPDCL Central Circle, Hyderabad"},
+    "500032": {department: "TSSPDCL Gachibowli", contact: "+91 40 2332 1032", email: "gachibowli@tsspdcl.in", office: "TSSPDCL Gachibowli Division"},
+    "500033": {department: "TSSPDCL Kukatpally", contact: "+91 40 2332 1033", email: "kukatpally@tsspdcl.in", office: "TSSPDCL Kukatpally Division"},
+    "500034": {department: "TSSPDCL Madhapur", contact: "+91 40 2332 1034", email: "madhapur@tsspdcl.in", office: "TSSPDCL Madhapur Division"},
+    "500035": {department: "TSSPDCL HITEC City", contact: "+91 40 2332 1035", email: "hiteccity@tsspdcl.in", office: "TSSPDCL HITEC City Division"},
+    "500045": {department: "TSSPDCL Kukatpally", contact: "+91 40 2332 1045", email: "kukatpally@tsspdcl.in", office: "TSSPDCL Kukatpally Division"},
+    "500082": {department: "TSSPDCL Secunderabad", contact: "+91 40 2332 1082", email: "secunderabad@tsspdcl.in", office: "TSSPDCL Secunderabad Division"},
+    
+    // Surrounding Districts
+    "501218": {department: "TSSPDCL Shamshabad", contact: "+91 40 2332 1218", email: "shamshabad@tsspdcl.in", office: "TSSPDCL Shamshabad Division"},
+    "502032": {department: "TSSPDCL Sangareddy", contact: "+91 8455 221122", email: "sangareddy@tsspdcl.in", office: "TSSPDCL Sangareddy Division"},
+    "502103": {department: "TSSPDCL Siddipet", contact: "+91 8457 255555", email: "siddipet@tsspdcl.in", office: "TSSPDCL Siddipet Division"},
+    "501101": {department: "TSSPDCL Vikarabad", contact: "+91 8416 226666", email: "vikarabad@tsspdcl.in", office: "TSSPDCL Vikarabad Division"},
+    
+    "default": {department: "TSSPDCL Complaint Cell", contact: "+91 40 2332 1999", email: "complaints@tsspdcl.in", office: "TSSPDCL Head Office, Hyderabad"}
+  },
+
+  "Garbage Overflow": {
+    "500001": {department: "GHMC Sanitation Central", contact: "+91 40 2322 2001", email: "sanitationcentral@ghmc.gov.in", office: "GHMC Sanitation Central Zone"},
+    "500032": {department: "GHMC Sanitation Gachibowli", contact: "+91 40 2322 2032", email: "sanitationgachibowli@ghmc.gov.in", office: "GHMC Gachibowli Sanitation"},
+    "500045": {department: "GHMC Sanitation Kukatpally", contact: "+91 40 2322 2045", email: "sanitationkukatpally@ghmc.gov.in", office: "GHMC Kukatpally Sanitation"},
+    "500082": {department: "GHMC Sanitation Secunderabad", contact: "+91 40 2322 2082", email: "sanitationsec@ghmc.gov.in", office: "GHMC Secunderabad Sanitation"},
+    
+    // Surrounding Districts
+    "501218": {department: "Shamshabad Sanitation", contact: "+91 40 2322 2218", email: "shamshabad.sanitation@ghmc.gov.in", office: "Shamshabad Sanitation Unit"},
+    "502032": {department: "Sangareddy Sanitation", contact: "+91 8455 223344", email: "sanitation@sangareddy.gov.in", office: "Sangareddy Sanitation Department"},
+    "502103": {department: "Siddipet Sanitation", contact: "+91 8457 256789", email: "sanitation@siddipet.gov.in", office: "Siddipet Sanitation Wing"},
+    "501101": {department: "Vikarabad Sanitation", contact: "+91 8416 227777", email: "sanitation@vikarabad.gov.in", office: "Vikarabad Sanitation Department"},
+    
+    "default": {department: "GHMC Sanitation Head", contact: "+91 40 2322 2999", email: "sanitation@ghmc.gov.in", office: "GHMC Sanitation Head Office"}
+  },
+
+  "Water Supply Issue": {
+    "500001": {department: "HMWSSB Central Division", contact: "+91 40 2322 3001", email: "centraldivision@hmwssb.gov.in", office: "HMWSSB Central Division"},
+    "500045": {department: "HMWSSB Kukatpally", contact: "+91 40 2322 3045", email: "kukatpally@hmwssb.gov.in", office: "HMWSSB Kukatpally Division"},
+    "500082": {department: "HMWSSB Secunderabad", contact: "+91 40 2322 3082", email: "secunderabad@hmwssb.gov.in", office: "HMWSSB Secunderabad Division"},
+    
+    // Surrounding Districts
+    "501218": {department: "HMWSSB Shamshabad", contact: "+91 40 2322 3218", email: "shamshabad@hmwssb.gov.in", office: "HMWSSB Shamshabad Division"},
+    "502032": {department: "Sangareddy Water Board", contact: "+91 8455 225566", email: "water@sangareddy.gov.in", office: "Sangareddy Water Works"},
+    "502103": {department: "Siddipet Water Board", contact: "+91 8457 258888", email: "water@siddipet.gov.in", office: "Siddipet Water Department"},
+    "501101": {department: "Vikarabad Water Board", contact: "+91 8416 228888", email: "water@vikarabad.gov.in", office: "Vikarabad Water Works"},
+    
+    "default": {department: "HMWSSB Customer Care", contact: "+91 40 2322 3999", email: "customercare@hmwssb.gov.in", office: "HMWSSB Head Office, Khairatabad"}
+  },
+
+  "Sewage Problem": {
+    "500001": {department: "HMWSSB Sewage Central", contact: "+91 40 2322 4001", email: "sewagecentral@hmwssb.gov.in", office: "HMWSSB Sewage Central"},
+    "500045": {department: "HMWSSB Sewage Kukatpally", contact: "+91 40 2322 4045", email: "sewagekukatpally@hmwssb.gov.in", office: "HMWSSB Kukatpally Sewage"},
+    "500082": {department: "HMWSSB Sewage Secunderabad", contact: "+91 40 2322 4082", email: "sewagesec@hmwssb.gov.in", office: "HMWSSB Secunderabad Sewage"},
+    
+    // Surrounding Districts
+    "501218": {department: "HMWSSB Sewage Shamshabad", contact: "+91 40 2322 4218", email: "sewage.shamshabad@hmwssb.gov.in", office: "HMWSSB Shamshabad Sewage"},
+    "502032": {department: "Sangareddy Sewage Dept", contact: "+91 8455 227788", email: "sewage@sangareddy.gov.in", office: "Sangareddy Sewage Treatment"},
+    "502103": {department: "Siddipet Sewage Dept", contact: "+91 8457 259999", email: "sewage@siddipet.gov.in", office: "Siddipet Sewage Wing"},
+    "501101": {department: "Vikarabad Sewage Dept", contact: "+91 8416 229999", email: "sewage@vikarabad.gov.in", office: "Vikarabad Sewage Department"},
+    
+    "default": {department: "HMWSSB Sewage Dept", contact: "+91 40 2322 4999", email: "sewage@hmwssb.gov.in", office: "HMWSSB Sewage Treatment Plant"}
+  },
+
+  "Illegal Dumping": {
+    "500001": {department: "GHMC Health Central", contact: "+91 40 2322 5001", email: "healthcentral@ghmc.gov.in", office: "GHMC Health Central Zone"},
+    "500045": {department: "GHMC Health Kukatpally", contact: "+91 40 2322 5045", email: "healthkukatpally@ghmc.gov.in", office: "GHMC Kukatpally Health"},
+    "500082": {department: "GHMC Health Secunderabad", contact: "+91 40 2322 5082", email: "healthsec@ghmc.gov.in", office: "GHMC Secunderabad Health"},
+    
+    // Surrounding Districts
+    "501218": {department: "GHMC Health Shamshabad", contact: "+91 40 2322 5218", email: "health.shamshabad@ghmc.gov.in", office: "GHMC Shamshabad Health"},
+    "502032": {department: "Sangareddy Health Dept", contact: "+91 8455 229900", email: "health@sangareddy.gov.in", office: "Sangareddy Health Office"},
+    "502103": {department: "Siddipet Health Dept", contact: "+91 8457 251111", email: "health@siddipet.gov.in", office: "Siddipet Health Wing"},
+    "501101": {department: "Vikarabad Health Dept", contact: "+91 8416 221111", email: "health@vikarabad.gov.in", office: "Vikarabad Health Office"},
+    
+    "default": {department: "GHMC Health Department", contact: "+91 40 2322 5999", email: "health@ghmc.gov.in", office: "GHMC Health Head Office"}
+  },
+
+  "Power Outage": {
+    "500001": {department: "TSSPDCL Central Complaint", contact: "+91 40 2332 6001", email: "centralcomplaint@tsspdcl.in", office: "TSSPDCL Central Complaint Cell"},
+    "500045": {department: "TSSPDCL Kukatpally", contact: "+91 40 2332 6045", email: "kukatpally.complaint@tsspdcl.in", office: "TSSPDCL Kukatpally Complaint"},
+    "500082": {department: "TSSPDCL Secunderabad", contact: "+91 40 2332 6082", email: "seccomplaint@tsspdcl.in", office: "TSSPDCL Secunderabad Complaint"},
+    
+    // Surrounding Districts
+    "501218": {department: "TSSPDCL Shamshabad", contact: "+91 40 2332 6218", email: "shamshabad.complaint@tsspdcl.in", office: "TSSPDCL Shamshabad Complaint"},
+    "502032": {department: "TSSPDCL Sangareddy", contact: "+91 8455 223333", email: "sangareddy.complaint@tsspdcl.in", office: "TSSPDCL Sangareddy Division"},
+    "502103": {department: "TSSPDCL Siddipet", contact: "+91 8457 252222", email: "siddipet.complaint@tsspdcl.in", office: "TSSPDCL Siddipet Division"},
+    "501101": {department: "TSSPDCL Vikarabad", contact: "+91 8416 222222", email: "vikarabad.complaint@tsspdcl.in", office: "TSSPDCL Vikarabad Division"},
+    
+    "default": {department: "TSSPDCL 24x7 Helpline", contact: "+91 40 2332 6999", email: "emergency@tsspdcl.in", office: "TSSPDCL Emergency Cell"}
+  },
+
+  "Traffic Signal Issue": {
+    "500001": {department: "Hyderabad Traffic Police Central", contact: "+91 40 2785 1001", email: "traffic.central@hydpolice.gov.in", office: "Traffic Police Central Zone"},
+    "500045": {department: "Hyderabad Traffic Police West", contact: "+91 40 2785 1045", email: "traffic.west@hydpolice.gov.in", office: "Traffic Police West Zone"},
+    "500082": {department: "Hyderabad Traffic Police Secunderabad", contact: "+91 40 2785 1082", email: "traffic.sec@hydpolice.gov.in", office: "Traffic Police Secunderabad"},
+    
+    // Surrounding Districts
+    "501218": {department: "Shamshabad Traffic Police", contact: "+91 40 2785 1218", email: "traffic.shamshabad@police.gov.in", office: "Shamshabad Traffic Unit"},
+    "502032": {department: "Sangareddy Traffic Police", contact: "+91 8455 224444", email: "traffic@sangareddy.gov.in", office: "Sangareddy Traffic Police"},
+    "502103": {department: "Siddipet Traffic Police", contact: "+91 8457 253333", email: "traffic@siddipet.gov.in", office: "Siddipet Traffic Police"},
+    "501101": {department: "Vikarabad Traffic Police", contact: "+91 8416 223333", email: "traffic@vikarabad.gov.in", office: "Vikarabad Traffic Police"},
+    
+    "default": {department: "Hyderabad Traffic Police HQ", contact: "+91 40 2785 1999", email: "traffic.hq@hydpolice.gov.in", office: "Traffic Police Headquarters"}
+  },
+
+  "Mosquito Breeding": {
+    "500001": {department: "GHMC Malaria Wing Central", contact: "+91 40 2322 7001", email: "malariacentral@ghmc.gov.in", office: "GHMC Malaria Central Zone"},
+    "500045": {department: "GHMC Malaria Wing Kukatpally", contact: "+91 40 2322 7045", email: "malariakukatpally@ghmc.gov.in", office: "GHMC Kukatpally Malaria"},
+    "500082": {department: "GHMC Malaria Wing Secunderabad", contact: "+91 40 2322 7082", email: "malariasec@ghmc.gov.in", office: "GHMC Secunderabad Malaria"},
+    
+    // Surrounding Districts
+    "501218": {department: "GHMC Malaria Shamshabad", contact: "+91 40 2322 7218", email: "malaria.shamshabad@ghmc.gov.in", office: "GHMC Shamshabad Malaria"},
+    "502032": {department: "Sangareddy Health Malaria", contact: "+91 8455 226666", email: "malaria@sangareddy.gov.in", office: "Sangareddy Malaria Control"},
+    "502103": {department: "Siddipet Health Malaria", contact: "+91 8457 254444", email: "malaria@siddipet.gov.in", office: "Siddipet Malaria Wing"},
+    "501101": {department: "Vikarabad Health Malaria", contact: "+91 8416 224444", email: "malaria@vikarabad.gov.in", office: "Vikarabad Malaria Control"},
+    
+    "default": {department: "GHMC Public Health", contact: "+91 40 2322 7999", email: "public.health@ghmc.gov.in", office: "GHMC Public Health Office"}
+  },
+
+  "Fallen Tree": {
+    "500001": {department: "GHMC Horticulture Central", contact: "+91 40 2322 8001", email: "horticulturecentral@ghmc.gov.in", office: "GHMC Horticulture Central"},
+    "500045": {department: "GHMC Horticulture Kukatpally", contact: "+91 40 2322 8045", email: "horticulturekukatpally@ghmc.gov.in", office: "GHMC Kukatpally Horticulture"},
+    "500082": {department: "GHMC Horticulture Secunderabad", contact: "+91 40 2322 8082", email: "horticulturesec@ghmc.gov.in", office: "GHMC Secunderabad Horticulture"},
+    
+    // Surrounding Districts
+    "501218": {department: "GHMC Horticulture Shamshabad", contact: "+91 40 2322 8218", email: "horticulture.shamshabad@ghmc.gov.in", office: "GHMC Shamshabad Horticulture"},
+    "502032": {department: "Sangareddy Horticulture", contact: "+91 8455 227777", email: "horticulture@sangareddy.gov.in", office: "Sangareddy Horticulture Dept"},
+    "502103": {department: "Siddipet Horticulture", contact: "+91 8457 255555", email: "horticulture@siddipet.gov.in", office: "Siddipet Horticulture Wing"},
+    "501101": {department: "Vikarabad Horticulture", contact: "+91 8416 225555", email: "horticulture@vikarabad.gov.in", office: "Vikarabad Horticulture Dept"},
+    
+    "default": {department: "GHMC Horticulture Dept", contact: "+91 40 2322 8999", email: "horticulture@ghmc.gov.in", office: "GHMC Horticulture Head Office"}
+  },
+
+  "Noise Pollution": {
+    "500001": {department: "Telangana Pollution Board Central", contact: "+91 40 2323 1001", email: "pollution.central@telangana.gov.in", office: "Pollution Control Board Central"},
+    "500045": {department: "Telangana Pollution Board West", contact: "+91 40 2323 1045", email: "pollution.west@telangana.gov.in", office: "Pollution Control Board West"},
+    "500082": {department: "Telangana Pollution Board North", contact: "+91 40 2323 1082", email: "pollution.north@telangana.gov.in", office: "Pollution Control Board North"},
+    
+    // Surrounding Districts
+    "501218": {department: "Pollution Board Shamshabad", contact: "+91 40 2323 1218", email: "pollution.shamshabad@telangana.gov.in", office: "Pollution Board Shamshabad"},
+    "502032": {department: "Sangareddy Pollution Control", contact: "+91 8455 228888", email: "pollution@sangareddy.gov.in", office: "Sangareddy Pollution Office"},
+    "502103": {department: "Siddipet Pollution Control", contact: "+91 8457 256666", email: "pollution@siddipet.gov.in", office: "Siddipet Pollution Wing"},
+    "501101": {department: "Vikarabad Pollution Control", contact: "+91 8416 226666", email: "pollution@vikarabad.gov.in", office: "Vikarabad Pollution Office"},
+    
+    "default": {department: "Telangana Pollution Control Board", contact: "+91 40 2323 1999", email: "complaints@tspcb.gov.in", office: "Pollution Control Board HQ"}
+  },
+
+  "Unauthorized Construction": {
+    "500001": {department: "GHMC Town Planning Central", contact: "+91 40 2322 9001", email: "townplanningcentral@ghmc.gov.in", office: "GHMC Town Planning Central"},
+    "500045": {department: "GHMC Town Planning West", contact: "+91 40 2322 9045", email: "townplanningwest@ghmc.gov.in", office: "GHMC Town Planning West"},
+    "500082": {department: "GHMC Town Planning North", contact: "+91 40 2322 9082", email: "townplanningnorth@ghmc.gov.in", office: "GHMC Town Planning North"},
+    
+    // Surrounding Districts
+    "501218": {department: "GHMC Town Planning Shamshabad", contact: "+91 40 2322 9218", email: "townplanning.shamshabad@ghmc.gov.in", office: "GHMC Shamshabad Town Planning"},
+    "502032": {department: "Sangareddy Town Planning", contact: "+91 8455 229999", email: "townplanning@sangareddy.gov.in", office: "Sangareddy Town Planning"},
+    "502103": {department: "Siddipet Town Planning", contact: "+91 8457 257777", email: "townplanning@siddipet.gov.in", office: "Siddipet Town Planning"},
+    "501101": {department: "Vikarabad Town Planning", contact: "+91 8416 227777", email: "townplanning@vikarabad.gov.in", office: "Vikarabad Town Planning"},
+    
+    "default": {department: "GHMC Town Planning Dept", contact: "+91 40 2322 9999", email: "townplanning@ghmc.gov.in", office: "GHMC Town Planning Head Office"}
+  }
+};
+
+    function showPage(id) {
+      pages.forEach(p => document.getElementById(p).classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    issueButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        issueButtons.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedIssue = btn.dataset.issue;
+        nextBtn.disabled = false;
+      });
+    });
+
+    nextBtn.addEventListener("click", () => showPage("location"));
+
+    locInput.addEventListener("input", () => {
+      findBtn.disabled = locInput.value.trim() === "";
+    });
+
+    findBtn.addEventListener("click", () => {
+      locationVal = locInput.value.trim();
+      const info = getAuthority(selectedIssue, locationVal);
+      document.getElementById("rIssue").textContent = selectedIssue;
+      document.getElementById("rLocation").textContent = locationVal;
+      document.getElementById("rDept").textContent = info.department;
+      document.getElementById("rContact").textContent = info.contact;
+      document.getElementById("rEmail").textContent = info.email;
+      document.getElementById("rOffice").textContent = info.office;
+      showPage("result");
+    });
+
+    function getAuthority(issue, loc) {
+      if (db[issue] && db[issue][loc]) return db[issue][loc];
+      if (db[issue] && db[issue]["default"]) return db[issue]["default"];
+      return {
+        department: "Municipal Office",
+        contact: "+91 99999 99999",
+        email: "info@gov.in",
+        office: "General Ward Office"
+      };
+    }
+  </script>
+
+</body>
+</html>
+
